@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gametrail — New Game Releases</title>
+  <meta name="description" content="Track new and upcoming video game releases with live data, real cover art, ratings and more.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:      #0d0d14;
+      --bg2:     #13131e;
+      --bg3:     #1a1a28;
+      --bg4:     #21212f;
+      --accent:  #7c5cfc;
+      --accent2: #a084ff;
+      --accent-glow: rgba(124,92,252,0.18);
+      --green:   #2ecc71;
+      --amber:   #f5a623;
+      --red:     #e74c3c;
+      --text:    #f0f0fa;
+      --text2:   #8888b0;
+      --text3:   #44445a;
+      --border:  rgba(255,255,255,0.07);
+      --border2: rgba(255,255,255,0.13);
+      --radius:  10px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; }
+    img { display: block; }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg2); }
+    ::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 10px; }
+
+    /* ── NAV ── */
+    .nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(13,13,20,0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 28px; gap: 12px; flex-wrap: wrap;
+    }
+
+    .logo { display: flex; align-items: center; gap: 10px; }
+    .logo-icon {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; box-shadow: 0 0 14px var(--accent-glow);
+    }
+    .logo-icon i { font-size: 18px; color: #fff; }
+    .logo-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 16px; font-weight: 700; letter-spacing: -0.4px;
+      color: var(--text);
+    }
+    .logo-name span { color: var(--text3); font-weight: 400; }
+
+    .nav-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .search-wrap {
+      display: flex; align-items: center; gap: 6px;
+      border: 1px solid var(--border2); border-radius: 9px;
+      padding: 8px 12px; background: var(--bg2);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .search-wrap:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    .search-wrap i { font-size: 15px; color: var(--text2); }
+    .search-wrap input {
+      border: none; background: transparent; outline: none;
+      font-size: 13px; color: var(--text); width: 185px;
+      font-family: inherit;
+    }
+    .search-wrap input::placeholder { color: var(--text3); }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 12px; font-weight: 500; padding: 7px 13px;
+      border-radius: 100px; cursor: pointer;
+      border: 1px solid var(--border2);
+      background: transparent; color: var(--text2);
+      transition: all 0.18s; white-space: nowrap;
+    }
+    .pill:hover { background: var(--bg3); color: var(--text); border-color: var(--border2); }
+    .pill.active {
+      background: var(--accent); color: #fff;
+      border-color: var(--accent);
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+    .pill i { font-size: 14px; }
+
+    /* ── FILTERS ── */
+    .filters {
+      display: flex; align-items: center; gap: 6px;
+      padding: 10px 28px; border-bottom: 1px solid var(--border);
+      overflow-x: auto; scrollbar-width: none;
+      background: var(--bg);
+    }
+    .filters::-webkit-scrollbar { display: none; }
+    .filters-label {
+      font-size: 10px; color: var(--text3); margin-right: 4px;
+      white-space: nowrap; text-transform: uppercase; letter-spacing: 0.7px;
+      font-weight: 600;
+    }
+
+    /* ── MAIN ── */
+    .main { max-width: 1220px; margin: 0 auto; padding: 0 28px 80px; }
+
+    /* ── HERO ── */
+    .hero-wrap { margin-top: 28px; }
+    .hero-sec-label {
+      font-size: 10px; text-transform: uppercase; letter-spacing: 1px;
+      color: var(--accent2); font-weight: 600; margin-bottom: 12px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .hero-sec-label::before {
+      content: ''; display: inline-block;
+      width: 20px; height: 2px; background: var(--accent);
+      border-radius: 2px;
+    }
+
+    .hero {
+      border: 1px solid var(--border2);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      background: var(--bg2);
+      box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+      position: relative;
+    }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      inset: 0; border-radius: var(--radius-xl);
+      background: linear-gradient(135deg, var(--accent-glow) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .hero-img {
+      position: relative; overflow: hidden;
+      background: var(--bg3); min-height: 200px;
+    }
+    .hero-img img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+    .hero:hover .hero-img img { transform: scale(1.04); }
+    .hero-img-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to right, transparent 60%, var(--bg2));
+    }
+    .hero-img .img-ph {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column; gap: 6px;
+      font-size: 12px; color: var(--text3);
+    }
+    .hero-img .img-ph i { font-size: 24px; }
+
+    .hero-body {
+      padding: 24px 26px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      position: relative; z-index: 1;
+    }
+    .hero-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .hero-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 22px; font-weight: 700; letter-spacing: -0.5px;
+      margin-bottom: 8px; line-height: 1.2; color: var(--text);
+    }
+    .hero-sub { font-size: 13px; color: var(--text2); line-height: 1.6; }
+    .hero-foot {
+      display: flex; align-items: center;
+      justify-content: space-between; margin-top: 20px;
+      flex-wrap: wrap; gap: 10px;
+    }
+    .hero-meta { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+
+    /* ── SCORE ── */
+    .score { display: flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 700; }
+    .score i { color: var(--amber); font-size: 15px; }
+    .meta-date { font-size: 12px; color: var(--text2); display: flex; align-items: center; gap: 4px; }
+    .meta-date i { font-size: 13px; color: var(--text3); }
+    .meta-plat { font-size: 12px; color: var(--text3); }
+
+    /* ── BADGES ── */
+    .badge {
+      font-size: 10px; font-weight: 600; padding: 3px 9px;
+      border-radius: 100px; letter-spacing: 0.3px; white-space: nowrap;
+    }
+    .badge-new        { background: rgba(46,204,113,0.15); color: #2ecc71; border: 1px solid rgba(46,204,113,0.25); }
+    .badge-hot        { background: rgba(231,76,60,0.15);  color: #ff6b5b; border: 1px solid rgba(231,76,60,0.25); }
+    .badge-upcoming   { background: rgba(124,92,252,0.15); color: var(--accent2); border: 1px solid rgba(124,92,252,0.25); }
+    .badge-pick       { background: rgba(245,166,35,0.15); color: var(--amber); border: 1px solid rgba(245,166,35,0.25); }
+    .badge-action     { background: rgba(231,76,60,0.12);  color: #ff6b5b; border: 1px solid rgba(231,76,60,0.2); }
+    .badge-rpg        { background: rgba(124,92,252,0.12); color: var(--accent2); border: 1px solid rgba(124,92,252,0.2); }
+    .badge-shooter    { background: rgba(231,76,60,0.12);  color: #e74c3c; border: 1px solid rgba(231,76,60,0.2); }
+    .badge-adventure  { background: rgba(46,204,113,0.12); color: #2ecc71; border: 1px solid rgba(46,204,113,0.2); }
+    .badge-strategy   { background: rgba(52,152,219,0.12); color: #5dade2; border: 1px solid rgba(52,152,219,0.2); }
+    .badge-sports     { background: rgba(46,204,113,0.12); color: #27ae60; border: 1px solid rgba(46,204,113,0.2); }
+    .badge-puzzle     { background: rgba(245,166,35,0.12); color: var(--amber); border: 1px solid rgba(245,166,35,0.2); }
+    .badge-horror     { background: rgba(192,57,43,0.12);  color: #e74c3c; border: 1px solid rgba(192,57,43,0.2); }
+    .badge-racing     { background: rgba(52,152,219,0.12); color: #3498db; border: 1px solid rgba(52,152,219,0.2); }
+    .badge-arcade     { background: rgba(245,166,35,0.12); color: #e67e22; border: 1px solid rgba(245,166,35,0.2); }
+
+    /* ── BTN TRACK ── */
+    .btn-track {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 600; padding: 9px 16px;
+      border-radius: 9px; cursor: pointer;
+      border: 1px solid var(--border2);
+      background: var(--bg3); color: var(--text);
+      transition: all 0.18s; font-family: inherit;
+    }
+    .btn-track:hover { background: var(--bg4); border-color: var(--border2); }
+    .btn-track.tracked {
+      background: var(--accent); color: #fff;
+      border-color: var(--accent);
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+    .btn-track i { font-size: 15px; }
+
+    /* ── STATS ROW ── */
+    .stats-row {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 12px; margin: 20px 0;
+    }
+    .stat-card {
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 16px 18px;
+      display: flex; flex-direction: column; gap: 4px;
+      transition: border-color 0.18s;
+    }
+    .stat-card:hover { border-color: var(--border2); }
+    .stat-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.7px; color: var(--text3); font-weight: 600; }
+    .stat-value {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 24px; font-weight: 700; color: var(--text);
+      display: flex; align-items: baseline; gap: 4px;
+    }
+    .stat-value small { font-size: 13px; color: var(--text2); font-family: 'Inter', sans-serif; font-weight: 400; }
+    .stat-sub { font-size: 11px; color: var(--text3); }
+
+    /* ── SECTION ── */
+    .section { margin-top: 36px; }
+    .sec-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .sec-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px;
+      letter-spacing: -0.2px;
+    }
+    .sec-title i { font-size: 17px; color: var(--accent2); }
+    .sec-count { font-size: 11px; color: var(--text3); background: var(--bg3); padding: 3px 9px; border-radius: 100px; }
+
+    /* ── GAME GRID ── */
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+      gap: 14px;
+    }
+
+    .game-card {
+      border: 1px solid var(--border); border-radius: var(--radius-lg);
+      overflow: hidden; background: var(--bg2);
+      transition: border-color 0.18s, transform 0.18s, box-shadow 0.18s;
+      cursor: default;
+    }
+    .game-card:hover {
+      border-color: var(--border2);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+    }
+
+    .card-img {
+      height: 118px; background: var(--bg3);
+      position: relative; overflow: hidden;
+    }
+    .card-img img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform 0.35s ease;
+    }
+    .game-card:hover .card-img img { transform: scale(1.07); }
+    .card-img-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(13,13,20,0.7) 0%, transparent 50%);
+    }
+    .card-img .img-ph {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; color: var(--text3);
+    }
+    .card-img .img-ph i { font-size: 24px; }
+
+    /* rank badge on card img */
+    .card-rank {
+      position: absolute; top: 8px; left: 8px; z-index: 2;
+      background: rgba(13,13,20,0.8); backdrop-filter: blur(8px);
+      border: 1px solid var(--border2);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 10px; font-weight: 700; color: var(--text2);
+      padding: 2px 7px; border-radius: 100px;
+    }
+
+    .card-body { padding: 11px 12px; }
+    .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 4px; margin-bottom: 7px; }
+    .card-title { font-size: 12px; font-weight: 600; line-height: 1.3; flex: 1; color: var(--text); }
+
+    .card-btn {
+      width: 27px; height: 27px; border-radius: 7px; flex-shrink: 0;
+      border: 1px solid var(--border2); background: var(--bg3);
+      cursor: pointer; font-size: 14px;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.18s; color: var(--text2);
+    }
+    .card-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .card-btn.tracked {
+      background: var(--accent); color: #fff;
+      border-color: var(--accent);
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+    .card-btn i { font-size: 13px; pointer-events: none; }
+
+    .card-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
+    .card-date { font-size: 10px; color: var(--text3); }
+    .card-score { font-size: 11px; font-weight: 700; display: flex; align-items: center; gap: 3px; color: var(--amber); }
+    .card-score i { font-size: 12px; }
+
+    /* ── UPCOMING LIST ── */
+    .game-list { border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; background: var(--bg2); }
+    .list-row {
+      display: flex; align-items: center; gap: 14px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg2); transition: background 0.15s; cursor: default;
+    }
+    .list-row:last-child { border-bottom: none; }
+    .list-row:hover { background: var(--bg3); }
+
+    .list-num {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 12px; font-weight: 700; color: var(--text3);
+      width: 20px; text-align: center; flex-shrink: 0;
+    }
+    .list-thumb {
+      width: 54px; height: 42px; border-radius: 7px;
+      overflow: hidden; background: var(--bg3); flex-shrink: 0;
+    }
+    .list-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .list-info { flex: 1; min-width: 0; }
+    .list-name { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .list-sub { font-size: 11px; color: var(--text2); margin-top: 4px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .list-score {
+      font-size: 12px; font-weight: 700; display: flex; align-items: center;
+      gap: 3px; flex-shrink: 0; color: var(--amber);
+    }
+    .list-score i { font-size: 13px; }
+    .list-score.na { color: var(--text3); font-weight: 500; font-size: 11px; }
+
+    /* ── WATCHLIST ── */
+    .wl-empty {
+      padding: 40px; text-align: center;
+      color: var(--text3); font-size: 13px;
+      border: 1px dashed var(--border2); border-radius: var(--radius-lg);
+      background: var(--bg2);
+    }
+    .wl-empty i { font-size: 32px; display: block; margin-bottom: 10px; color: var(--text3); }
+    .wl-empty strong { display: block; color: var(--text2); margin-bottom: 4px; }
+
+    /* ── STATES ── */
+    .state {
+      padding: 56px 24px; text-align: center;
+      color: var(--text2); font-size: 13px;
+      border: 1px solid var(--border); border-radius: var(--radius-lg);
+      background: var(--bg2);
+    }
+    .state i { font-size: 32px; display: block; margin-bottom: 12px; color: var(--text3); }
+    .spinner {
+      width: 28px; height: 28px;
+      border: 2px solid var(--border2);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.65s linear infinite;
+      margin: 0 auto 12px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 20px 28px;
+      border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 11px; color: var(--text3); flex-wrap: wrap; gap: 8px;
+      max-width: 1220px; margin: 0 auto;
+    }
+    .live-dot {
+      width: 6px; height: 6px; border-radius: 50%; background: var(--green);
+      display: inline-block; margin-right: 5px;
+      animation: blink 2s infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.25} }
+
+    /* ── DIVIDER ── */
+    .divider {
+      height: 1px; background: var(--border);
+      margin: 0; border: none;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 750px) {
+      .nav { padding: 10px 16px; }
+      .main { padding: 0 16px 50px; }
+      .hero { grid-template-columns: 1fr; }
+      .hero-img { min-height: 180px; max-height: 220px; }
+      .hero-img-overlay { background: linear-gradient(to top, var(--bg2) 5%, transparent 50%); }
+      .search-wrap input { width: 130px; }
+      .game-grid { grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 10px; }
+      .stats-row { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .stat-value { font-size: 18px; }
+      footer { padding: 16px; }
+      .filters { padding: 10px 16px; }
+    }
+
+    @media (max-width: 480px) {
+      .game-grid { grid-template-columns: repeat(2, 1fr); }
+      .hero-title { font-size: 18px; }
+      .stats-row { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    /* ── TOAST ── */
+    #toast {
+      position: fixed; bottom: 24px; right: 24px; z-index: 999;
+      background: var(--bg3); border: 1px solid var(--border2);
+      color: var(--text); font-size: 13px; font-weight: 500;
+      padding: 11px 18px; border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      display: flex; align-items: center; gap: 8px;
+      transform: translateY(80px); opacity: 0;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+      pointer-events: none;
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+    #toast i { font-size: 16px; color: var(--accent2); }
+  </style>
+</head>
+<body>
+
+  <nav class="nav">
+    <div class="logo">
+      <div class="logo-icon"><i class="ti ti-device-gamepad-2"></i></div>
+      <div class="logo-name">Gametrail <span>/ releases</span></div>
+    </div>
+    <div class="nav-right">
+      <div class="search-wrap">
+        <i class="ti ti-search"></i>
+        <input type="text" id="search" placeholder="Search games..." autocomplete="off">
+      </div>
+      <button class="pill active" id="sort-btn" onclick="toggleSort()">
+        <i class="ti ti-arrows-sort"></i> Newest
+      </button>
+      <button class="pill" id="refresh-btn" onclick="doRefresh()">
+        <i class="ti ti-refresh"></i> Refresh
+      </button>
+    </div>
+  </nav>
+
+  <div class="filters" id="filters">
+    <span class="filters-label">Genre</span>
+    <button class="pill active" onclick="setGenre('', this)">All</button>
+    <button class="pill" onclick="setGenre('action', this)">Action</button>
+    <button class="pill" onclick="setGenre('role-playing-games-rpg', this)">RPG</button>
+    <button class="pill" onclick="setGenre('shooter', this)">Shooter</button>
+    <button class="pill" onclick="setGenre('adventure', this)">Adventure</button>
+    <button class="pill" onclick="setGenre('strategy', this)">Strategy</button>
+    <button class="pill" onclick="setGenre('sports', this)">Sports</button>
+    <button class="pill" onclick="setGenre('puzzle', this)">Puzzle</button>
+    <button class="pill" onclick="setGenre('horror', this)">Horror</button>
+    <button class="pill" onclick="setGenre('racing', this)">Racing</button>
+    <button class="pill" onclick="setGenre('arcade', this)">Arcade</button>
+  </div>
+
+  <div class="main">
+    <div id="stats-section"></div>
+    <div id="hero-section"></div>
+    <div id="new-section"></div>
+    <div id="upcoming-section"></div>
+
+    <div class="section">
+      <div class="sec-hdr">
+        <div class="sec-title"><i class="ti ti-bookmark-filled"></i> My Watchlist</div>
+        <span class="sec-count" id="wl-count">0 games</span>
+      </div>
+      <div id="watchlist"></div>
+    </div>
+  </div>
+
+  <footer>
+    <span><span class="live-dot"></span>Live data from RAWG.io — the world's largest game database</span>
+    <span id="last-updated"></span>
+  </footer>
+
+  <div id="toast"><i class="ti ti-check"></i><span id="toast-msg"></span></div>
+
+  <script>
+    const API_KEY = '2852f578024541e38a1334c192d5c2a4';
+    const BASE    = 'https://api.rawg.io/api';
+
+    let newGames = [], upcomingGames = [];
+    let tracked     = new Set(JSON.parse(localStorage.getItem('gt_tracked') || '[]'));
+    let trackedData = JSON.parse(localStorage.getItem('gt_tracked_data') || '{}');
+    let currentGenre = '', currentSort = 'newest', searchQ = '';
+
+    /* ── utils ── */
+    function today()        { return new Date().toISOString().slice(0,10); }
+    function past(months)   { const d = new Date(); d.setMonth(d.getMonth()-months); return d.toISOString().slice(0,10); }
+    function future(months) { const d = new Date(); d.setMonth(d.getMonth()+months); return d.toISOString().slice(0,10); }
+
+    function fmtDate(s) {
+      if (!s) return 'TBA';
+      return new Date(s+'T00:00:00').toLocaleDateString('en-KE',{day:'numeric',month:'short',year:'numeric'});
+    }
+
+    function genreLabel(game) {
+      if (!game.genres||!game.genres.length) return 'game';
+      const name = game.genres[0].name.toLowerCase();
+      if (name.includes('role')) return 'rpg';
+      if (name.includes('shoot')) return 'shooter';
+      return name.split(' ')[0];
+    }
+
+    function platforms(game) {
+      if (!game.platforms||!game.platforms.length) return 'Multiplatform';
+      return game.platforms.slice(0,3).map(p=>p.platform.name).join(', ');
+    }
+
+    function sorted(arr) {
+      return currentSort === 'newest'
+        ? [...arr].sort((a,b)=>new Date(b.released||0)-new Date(a.released||0))
+        : [...arr].sort((a,b)=>(b.rating||0)-(a.rating||0));
+    }
+
+    /* ── toast ── */
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(()=>t.classList.remove('show'), 2400);
+    }
+
+    /* ── storage ── */
+    function saveTracked() {
+      localStorage.setItem('gt_tracked', JSON.stringify([...tracked]));
+      localStorage.setItem('gt_tracked_data', JSON.stringify(trackedData));
+    }
+
+    function toggle(id) {
+      if (tracked.has(id)) {
+        tracked.delete(id);
+        showToast('Removed from watchlist');
+      } else {
+        tracked.add(id);
+        const g = [...newGames,...upcomingGames].find(x=>x.id===id);
+        if (g) trackedData[id] = g;
+        showToast('Added to watchlist');
+      }
+      saveTracked();
+      render();
+    }
+
+    /* ── fetch ── */
+    async function fetchGames() {
+      const gParam = currentGenre ? `&genres=${currentGenre}` : '';
+      const qParam = searchQ ? `&search=${encodeURIComponent(searchQ)}&search_precise=true` : '';
+
+      const [newRes, upRes] = await Promise.all([
+        fetch(`${BASE}/games?key=${API_KEY}&dates=${past(3)},${today()}&ordering=-released&page_size=20${gParam}${qParam}`),
+        fetch(`${BASE}/games?key=${API_KEY}&dates=${today()},${future(9)}&ordering=released&page_size=12${gParam}${qParam}`)
+      ]);
+
+      const newData = await newRes.json();
+      const upData  = await upRes.json();
+
+      newGames      = (newData.results||[]).filter(g=>g.background_image);
+      upcomingGames = (upData.results||[]).filter(g=>g.background_image);
+
+      ;[...newGames,...upcomingGames].forEach(g=>{
+        if (tracked.has(g.id)) trackedData[g.id] = g;
+      });
+      saveTracked();
+
+      document.getElementById('last-updated').textContent =
+        'Updated '+new Date().toLocaleTimeString('en-KE',{hour:'2-digit',minute:'2-digit'});
+    }
+
+    /* ── stats ── */
+    function renderStats() {
+      const wrap = document.getElementById('stats-section');
+      if (!newGames.length && !upcomingGames.length) { wrap.innerHTML=''; return; }
+      const avgRating = newGames.filter(g=>g.rating>0).reduce((s,g)=>s+g.rating,0) /
+                        (newGames.filter(g=>g.rating>0).length||1);
+      const topScore  = Math.max(...newGames.map(g=>g.metacritic||0));
+      wrap.innerHTML = `
+        <div class="stats-row" style="margin-top:24px">
+          <div class="stat-card">
+            <div class="stat-label">New releases</div>
+            <div class="stat-value">${newGames.length}<small>games</small></div>
+            <div class="stat-sub">Past 3 months</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Avg rating</div>
+            <div class="stat-value">${avgRating.toFixed(1)}<small>/ 5</small></div>
+            <div class="stat-sub">Community score</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Coming soon</div>
+            <div class="stat-value">${upcomingGames.length}<small>games</small></div>
+            <div class="stat-sub">Next 9 months</div>
+          </div>
+        </div>`;
+    }
+
+    /* ── hero ── */
+    function renderHero() {
+      const wrap = document.getElementById('hero-section');
+      const g = sorted(newGames)[0];
+      if (!g) { wrap.innerHTML=''; return; }
+      const genre = genreLabel(g);
+      const isT   = tracked.has(g.id);
+      wrap.innerHTML = `
+        <div class="hero-wrap">
+          <div class="hero-sec-label">Editor's pick</div>
+          <div class="hero">
+            <div class="hero-img">
+              <div class="img-ph"><i class="ti ti-photo-off"></i></div>
+              <img src="${g.background_image}" alt="${g.name}"
+                onload="this.previousElementSibling.style.display='none'"
+                onerror="this.style.display='none'">
+              <div class="hero-img-overlay"></div>
+            </div>
+            <div class="hero-body">
+              <div>
+                <div class="hero-tags">
+                  <span class="badge badge-pick">Top pick</span>
+                  <span class="badge badge-${genre}">${genre}</span>
+                  ${g.metacritic ? `<span class="badge badge-new">MC ${g.metacritic}</span>` : ''}
+                </div>
+                <div class="hero-title">${g.name}</div>
+                <div class="hero-sub">${g.genres?g.genres.map(x=>x.name).join(' · '):''}<br>${platforms(g)}</div>
+              </div>
+              <div class="hero-foot">
+                <div class="hero-meta">
+                  <div class="score">
+                    <i class="ti ti-star-filled"></i>
+                    ${g.rating?g.rating.toFixed(1):'—'}
+                    <span style="font-size:11px;color:var(--text3);font-weight:400;margin-left:2px">/ 5</span>
+                  </div>
+                  <div class="meta-date"><i class="ti ti-calendar"></i>${fmtDate(g.released)}</div>
+                  ${g.ratings_count?`<div class="meta-plat">${g.ratings_count.toLocaleString()} reviews</div>`:''}
+                </div>
+                <button class="btn-track ${isT?'tracked':''}" onclick="toggle(${g.id})">
+                  <i class="ti ti-${isT?'check':'plus'}"></i> ${isT?'Tracked':'Track game'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    /* ── new releases grid ── */
+    function renderNew() {
+      const wrap  = document.getElementById('new-section');
+      const games = sorted(newGames);
+      if (!games.length) {
+        wrap.innerHTML = `<div class="section"><div class="state"><i class="ti ti-mood-empty"></i>No games found for this filter.</div></div>`;
+        return;
+      }
+      wrap.innerHTML = `
+        <div class="section">
+          <div class="sec-hdr">
+            <div class="sec-title"><i class="ti ti-flame"></i> New Releases</div>
+            <span class="sec-count">${games.length} games</span>
+          </div>
+          <div class="game-grid">
+            ${games.map((g,i)=>{
+              const genre = genreLabel(g);
+              const isT   = tracked.has(g.id);
+              return `<div class="game-card">
+                <div class="card-img">
+                  <div class="img-ph"><i class="ti ti-photo"></i></div>
+                  <img src="${g.background_image}" alt="${g.name}" loading="lazy"
+                    onload="this.previousElementSibling.style.display='none'"
+                    onerror="this.style.display='none'">
+                  <div class="card-img-overlay"></div>
+                  <span class="card-rank">#${i+1}</span>
+                </div>
+                <div class="card-body">
+                  <div class="card-top">
+                    <div class="card-title">${g.name}</div>
+                    <button class="card-btn ${isT?'tracked':''}" onclick="toggle(${g.id})" aria-label="Track ${g.name}">
+                      <i class="ti ti-${isT?'check':'plus'}"></i>
+                    </button>
+                  </div>
+                  <span class="badge badge-${genre}">${genre}</span>
+                  <div class="card-foot">
+                    <span class="card-date">${fmtDate(g.released)}</span>
+                    <span class="card-score"><i class="ti ti-star-filled"></i>${g.rating?g.rating.toFixed(1):'—'}</span>
+                  </div>
+                </div>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>`;
+    }
+
+    /* ── upcoming ── */
+    function renderUpcoming() {
+      const wrap = document.getElementById('upcoming-section');
+      if (!upcomingGames.length) { wrap.innerHTML=''; return; }
+      wrap.innerHTML = `
+        <div class="section">
+          <div class="sec-hdr">
+            <div class="sec-title"><i class="ti ti-calendar-event"></i> Coming Soon</div>
+            <span class="sec-count">${upcomingGames.length} games</span>
+          </div>
+          <div class="game-list">
+            ${upcomingGames.map((g,i)=>{
+              const genre = genreLabel(g);
+              const isT   = tracked.has(g.id);
+              return `<div class="list-row">
+                <span class="list-num">${i+1}</span>
+                <div class="list-thumb">
+                  <img src="${g.background_image}" alt="${g.name}" loading="lazy" onerror="this.style.display='none'">
+                </div>
+                <div class="list-info">
+                  <div class="list-name">${g.name}</div>
+                  <div class="list-sub">
+                    <span class="badge badge-${genre}">${genre}</span>
+                    <i class="ti ti-calendar" style="font-size:11px;color:var(--text3)"></i>
+                    ${fmtDate(g.released)}
+                    <span style="color:var(--text3)">${platforms(g)}</span>
+                  </div>
+                </div>
+                <div class="${g.rating?'list-score':'list-score na'}">
+                  ${g.rating?`<i class="ti ti-star-filled"></i>${g.rating.toFixed(1)}`:'TBA'}
+                </div>
+                <button class="card-btn ${isT?'tracked':''}" onclick="toggle(${g.id})" style="width:30px;height:30px" aria-label="Track ${g.name}">
+                  <i class="ti ti-${isT?'check':'plus'}"></i>
+                </button>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>`;
+    }
+
+    /* ── watchlist ── */
+    function renderWatchlist() {
+      const wlEl = document.getElementById('watchlist');
+      document.getElementById('wl-count').textContent = tracked.size+' game'+(tracked.size!==1?'s':'');
+      if (!tracked.size) {
+        wlEl.innerHTML = `<div class="wl-empty"><i class="ti ti-bookmark-off"></i><strong>Your watchlist is empty</strong>Hit + on any game to save it here</div>`;
+        return;
+      }
+      const games = [...tracked].map(id=>trackedData[id]).filter(Boolean);
+      wlEl.innerHTML = `
+        <div class="game-list">
+          ${games.map(g=>{
+            const genre  = genreLabel(g);
+            const isNew  = new Date(g.released) <= new Date();
+            return `<div class="list-row">
+              <div class="list-thumb">
+                <img src="${g.background_image}" alt="${g.name}" loading="lazy" onerror="this.style.display='none'">
+              </div>
+              <div class="list-info">
+                <div class="list-name">${g.name}</div>
+                <div class="list-sub">
+                  <span class="badge badge-${isNew?'new':'upcoming'}">${isNew?'Released':'Upcoming'}</span>
+                  <span class="badge badge-${genre}">${genre}</span>
+                  ${fmtDate(g.released)}
+                </div>
+              </div>
+              <div class="${g.rating?'list-score':'list-score na'}">
+                ${g.rating?`<i class="ti ti-star-filled"></i>${g.rating.toFixed(1)}`:'—'}
+              </div>
+              <button class="card-btn tracked" onclick="toggle(${g.id})" style="width:30px;height:30px" aria-label="Remove from watchlist">
+                <i class="ti ti-check"></i>
+              </button>
+            </div>`;
+          }).join('')}
+        </div>`;
+    }
+
+    function render() {
+      renderStats();
+      renderHero();
+      renderNew();
+      renderUpcoming();
+      renderWatchlist();
+    }
+
+    function showLoading() {
+      document.getElementById('stats-section').innerHTML = '';
+      document.getElementById('hero-section').innerHTML  = '';
+      document.getElementById('new-section').innerHTML =
+        `<div class="section"><div class="state"><div class="spinner"></div>Fetching latest releases…</div></div>`;
+      document.getElementById('upcoming-section').innerHTML =
+        `<div class="section"><div class="state"><div class="spinner"></div>Loading upcoming games…</div></div>`;
+    }
+
+    function showError(msg) {
+      document.getElementById('new-section').innerHTML =
+        `<div class="section"><div class="state"><i class="ti ti-wifi-off"></i>${msg}</div></div>`;
+      document.getElementById('upcoming-section').innerHTML = '';
+      document.getElementById('stats-section').innerHTML    = '';
+    }
+
+    async function load() {
+      showLoading();
+      try {
+        await fetchGames();
+        render();
+      } catch(e) {
+        showError('Could not connect to RAWG. Check your connection and try refreshing.');
+      }
+    }
+
+    function setGenre(slug, btn) {
+      currentGenre = slug;
+      document.querySelectorAll('.filters .pill').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      load();
+    }
+
+    function toggleSort() {
+      currentSort = currentSort==='newest'?'score':'newest';
+      const btn = document.getElementById('sort-btn');
+      btn.innerHTML = currentSort==='newest'
+        ? '<i class="ti ti-arrows-sort"></i> Newest'
+        : '<i class="ti ti-star"></i> Top rated';
+      render();
+    }
+
+    async function doRefresh() {
+      const btn = document.getElementById('refresh-btn');
+      btn.innerHTML = '<i class="ti ti-loader-2" style="animation:spin 0.7s linear infinite;display:inline-block"></i> Loading';
+      btn.disabled = true;
+      await load();
+      btn.innerHTML = '<i class="ti ti-refresh"></i> Refresh';
+      btn.disabled = false;
+    }
+
+    let searchTimer;
+    document.getElementById('search').addEventListener('input', e=>{
+      searchQ = e.target.value.trim();
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(load, 600);
+    });
+
+    renderWatchlist();
+    load();
+  </script>
+</body>
+</html>
